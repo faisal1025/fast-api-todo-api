@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
+from datetime import datetime, timezone
 from src.schemas.todo import Todo as TodoResponse, TodoRequest
 from src.schemas.error import ErrorResponse
 from src.models.todo import Todo
@@ -11,6 +12,21 @@ router = APIRouter()
 @router.get("/todos", response_model=list[TodoResponse])
 def fetch_todos(db: Session = Depends(get_db)):
     todos = db.query(Todo).all()
+    return todos
+
+@router.get("/todos/due", response_model=list[TodoResponse])
+def fetch_due_todos(db: Session = Depends(get_db)):
+    now = datetime.now(timezone.utc)
+
+    todos = (
+        db.query(Todo)
+        .filter(
+            Todo.completed == False,
+            Todo.dueDate <= now
+        )
+        .all()
+    )
+
     return todos
 
 @router.post("/todos", response_model=TodoResponse)
