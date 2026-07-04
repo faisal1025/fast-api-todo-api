@@ -54,6 +54,7 @@ def update_todo(todo_id: int, todo: TodoRequest, db: Session = Depends(get_db)):
         existing_todo.title = todo.title
         existing_todo.description = todo.description
         existing_todo.completed = todo.completed
+        existing_todo.dueDate = todo.dueDate
         db.commit()
         db.refresh(existing_todo)
         return existing_todo
